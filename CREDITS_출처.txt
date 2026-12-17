@@ -1,0 +1,57 @@
+클래식 음악 게임 음원 출처 및 이용조건
+========================================
+각 음원은 원본 녹음/공개 파일을 MP3 160 kbps로 변환한 것이며 길이 편집 또는 음량 변경은 하지 않았습니다.
+곡 자체와 녹음의 권리는 서로 다르므로 원본 파일의 라이선스 정보를 확인하고 이 문서를 게임 내 출처 또는 크레딧과 함께 유지하세요.
+퍼블릭 도메인 표기는 반드시 모든 국가에서 동일한 권리 상태를 보장하지 않습니다.
+
+assets/bgm/stage01_summer.mp3
+Vivaldi — The Four Seasons: Summer, III. Presto
+연주: The Modena Chamber Orchestra
+이용조건: Public Domain Mark 1.0
+원본: https://commons.wikimedia.org/wiki/File:The_Modena_Chamber_Orchestra_-_Vivaldi%27s_Summer,_RV_315_-_III._Presto.ogg
+설명: 3악장 Presto 전체. 원본은 Musopen에서 배포된 연주의 피치를 약간 조정한 Wikimedia Commons 버전.
+변경: MP3 160 kbps 변환 및 메타데이터 표기.
+
+Public Domain Mark: https://creativecommons.org/publicdomain/mark/1.0/
+
+assets/bgm/stage02_swan_lake.mp3
+Tchaikovsky — Swan Lake, Op. 20, Act II Pt. 1
+연주: European Archive (via Musopen)
+이용조건: Public domain (as stated on Commons/Musopen source)
+원본: https://commons.wikimedia.org/wiki/File:Tchaikovsky_-_Swan_Lake_Op.20_-_Act_II_Pt.1.ogg
+설명: 2막 첫 부분 전체. Musopen/European Archive에서 제공된 파일 기준. 녹음일과 지역별 권리 상태는 별도로 확인하지 못함.
+변경: MP3 160 kbps 변환 및 메타데이터 표기.
+
+assets/bgm/stage03_little_star.mp3
+Mozart — 12 Variations on Ah, vous dirai-je, Maman, K. 265
+연주: Simone Renzi
+이용조건: CC BY 3.0
+원본: https://commons.wikimedia.org/wiki/File:Mozart_-_12_Variations_K._265_-_Simone_Renzi.mp3
+설명: 모차르트 작은 별 변주곡 K.265 전체. Simone Renzi 연주. CC BY 3.0이므로 출처/연주자/라이선스/변경사항 표기 필수.
+변경: MP3 160 kbps 변환 및 메타데이터 표기.
+
+라이선스 링크: https://creativecommons.org/licenses/by/3.0/
+
+assets/bgm/stage04_pomp.mp3
+Elgar — Pomp and Circumstance, Op. 39, No. 1
+연주: United States Army Band
+이용조건: Public domain in the United States (U.S. government recording; as stated on Commons)
+원본: https://commons.wikimedia.org/wiki/File:Pomp_and_Circumstance,_Op._39_-_No._1_-_United_States_Army_Band.mp3
+설명: 제1번 행진곡 전체. 미 육군 군악대 연주. Commons는 미국 정부 저작물로 미국 내 퍼블릭 도메인으로 표시함. 타 국가에서의 구체적 권리 상태는 별도 확인 필요.
+변경: MP3 160 kbps 변환 및 메타데이터 표기.
+
+assets/bgm/stage05_fate.mp3
+Beethoven — Symphony No. 5, Op. 67, I. Allegro con brio
+연주: Skidmore College orchestra (via Musopen)
+이용조건: Public domain dedication; attribution also requested on Commons
+원본: https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_symphony_no._5_in_c_minor,_op._67_-_i._allegro_con_brio.ogg
+설명: 제1악장 전체. Skidmore College Orchestra 연주. 퍼블릭 도메인 공개 및 출처 표시 요청.
+변경: MP3 160 kbps 변환 및 메타데이터 표기.
+
+assets/bgm/stage06_fantaisie.mp3
+Chopin — Fantaisie-Impromptu, Op. 66
+연주: Frank Levy (via Musopen)
+이용조건: Public domain dedication
+원본: https://commons.wikimedia.org/wiki/File:Chopin_-_Impromptu_No._4_in_C-sharp_minor,_Op._66_%27Fantaisie-Impromptu%27_(Frank_Levy).flac
+설명: 환상 즉흥곡 Op.66 전체. Frank Levy 연주, Musopen 공개.
+변경: MP3 160 kbps 변환 및 메타데이터 표기.

@@ -153,6 +153,71 @@ const uiAssetPaths = {
   home: "assets/ui/home.png",
 };
 
+const bgmPaths = {
+  1: "assets/bgm/stage01_summer.mp3",
+  2: "assets/bgm/stage02_swan_lake.mp3",
+  3: "assets/bgm/stage03_little_star.mp3",
+  4: "assets/bgm/stage04_pomp.mp3",
+  5: "assets/bgm/stage05_fate.mp3",
+  6: "assets/bgm/stage06_fantaisie.mp3",
+};
+
+const bgmAudios = {};
+let currentBgmStage = null;
+
+Object.entries(bgmPaths).forEach(([stage, path]) => {
+  const audio = new Audio(path);
+  audio.loop = true;
+  audio.preload = "auto";
+  bgmAudios[stage] = audio;
+});
+
+function syncBgmVolume() {
+  Object.values(bgmAudios).forEach((audio) => {
+    audio.volume = scene.volume / 100;
+  });
+}
+
+function playStageBgm(stage) {
+  syncBgmVolume();
+  if (currentBgmStage !== null && bgmAudios[currentBgmStage]) {
+    bgmAudios[currentBgmStage].pause();
+  }
+
+  currentBgmStage = String(stage);
+  const audio = bgmAudios[currentBgmStage];
+  if (!audio) return;
+  if (audio.currentTime === 0) audio.load();
+  const playRequest = audio.play();
+  if (playRequest && typeof playRequest.catch === "function") {
+    playRequest.catch(() => {});
+  }
+}
+
+function stopStageBgm() {
+  if (currentBgmStage !== null && bgmAudios[currentBgmStage]) {
+    bgmAudios[currentBgmStage].pause();
+  }
+  currentBgmStage = null;
+}
+
+function pauseStageBgm() {
+  if (currentBgmStage !== null && bgmAudios[currentBgmStage]) {
+    bgmAudios[currentBgmStage].pause();
+  }
+}
+
+function resumeStageBgm() {
+  if (scene.screen !== "playing" || scene.gameOver || scene.meeting) return;
+  syncBgmVolume();
+  const audio = bgmAudios[currentBgmStage];
+  if (!audio) return;
+  const playRequest = audio.play();
+  if (playRequest && typeof playRequest.catch === "function") {
+    playRequest.catch(() => {});
+  }
+}
+
 function createPreloadImage(path) {
   const image = new Image();
   image.src = path;
@@ -400,6 +465,7 @@ window.addEventListener("keydown", (event) => {
       } else {
         scene.volume = scene.previousVolume || 70;
       }
+      syncBgmVolume();
     }
     event.preventDefault();
     return;
@@ -2651,6 +2717,7 @@ function startStage(stage) {
       lane,
     ),
   );
+  playStageBgm(stage);
 }
 
 // 사용한 아이템을 새 무작위 아이템으로 바꾸어 화면 위쪽에서 다시 떨어뜨린다.
@@ -2675,6 +2742,7 @@ function pauseGame() {
   scene.pausedAt = performance.now();
   scene.keys.left = false;
   scene.keys.right = false;
+  pauseStageBgm();
 }
 
 function resumeGame() {
@@ -2684,6 +2752,7 @@ function resumeGame() {
   }
   scene.pausedAt = null;
   scene.screen = "playing";
+  resumeStageBgm();
 }
 
 // 아이템마다 따로 떨어뜨리고, 잔디에 닿거나 지휘자와 부딪히면 처리한다.
@@ -2963,6 +3032,7 @@ function updateVolumeFromPointer(x) {
     Math.min(1, Math.max(0, (x - slider.x) / slider.width)) * 100,
   );
   if (scene.volume > 0) scene.previousVolume = scene.volume;
+  syncBgmVolume();
 }
 
 function drawMenuBackdrop() {
@@ -3144,7 +3214,7 @@ function drawPauseMenu() {
   ctx.font = "12px Arial, 'Malgun Gothic', sans-serif";
   ctx.fillStyle = "#d8deea";
   ctx.fillText("M 키로 음소거/해제", scene.width / 2, 320);
-  ctx.fillText("사운드 재생 기능은 준비 중입니다.", scene.width / 2, 340);
+  ctx.fillText("스테이지별 클래식 BGM이 재생됩니다.", scene.width / 2, 340);
   drawMenuButton(getPauseButtonBounds("levels"), "레벨 선택으로");
   drawMenuButton(getPauseButtonBounds("controls"), "조작법 보기");
   ctx.font = "13px Arial, 'Malgun Gothic', sans-serif";
@@ -3176,7 +3246,7 @@ function drawControlsScreen() {
   ctx.font = "14px Arial, 'Malgun Gothic', sans-serif";
   ctx.fillText("스테이지 4부터 무지개 방울을 먹으면 10초간 무적!", scene.width / 2, 398);
   ctx.fillText("스테이지 5부터 날개 운동화를 먹으면 10초간 빨라집니다.", scene.width / 2, 423);
-  ctx.fillText("사운드 재생 기능은 아직 준비 중입니다.", scene.width / 2, 444);
+  ctx.fillText("스테이지별 클래식 BGM이 재생됩니다.", scene.width / 2, 444);
   drawMenuButton(getPauseButtonBounds("controlsBack"), "설정으로");
   ctx.textAlign = "start";
 }
@@ -3356,6 +3426,20 @@ function drawDebugOverlay() {
 function gameLoop() {
   // 이전 프레임의 그림을 지운다.
   ctx.clearRect(0, 0, scene.width, scene.height);
+
+  if (scene.gameOver || scene.meeting) {
+    stopStageBgm();
+  } else if (scene.screen === "paused") {
+    pauseStageBgm();
+  } else if (
+    scene.screen === "start" ||
+    scene.screen === "story" ||
+    scene.screen === "home" ||
+    scene.screen === "levels" ||
+    scene.screen === "stageIntro"
+  ) {
+    stopStageBgm();
+  }
 
   if (scene.screen === "start") {
     drawStartScreen();
