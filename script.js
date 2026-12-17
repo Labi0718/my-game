@@ -297,6 +297,48 @@ function drawAssetCentered(image, x, y, size) {
   ctx.drawImage(image, x - size / 2, y - size / 2, size, size);
   return true;
 }
+
+function getDrawnAssetRect(image, x, y, width, height) {
+  if (!isAssetReady(image)) return null;
+  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+  const drawnWidth = image.naturalWidth * scale;
+  const drawnHeight = image.naturalHeight * scale;
+  return {
+    x: x + (width - drawnWidth) / 2,
+    y: y + (height - drawnHeight) / 2,
+    width: drawnWidth,
+    height: drawnHeight,
+  };
+}
+
+function getWrappedTextLines(text, maxWidth, font) {
+  ctx.save();
+  ctx.font = font;
+  const sourceLines = String(text).split("\n");
+  const output = [];
+  sourceLines.forEach((sourceLine) => {
+    const words = sourceLine.trim().split(/\s+/);
+    let line = "";
+    words.forEach((word) => {
+      const next = line ? `${line} ${word}` : word;
+      if (ctx.measureText(next).width <= maxWidth) {
+        line = next;
+      } else {
+        if (line) output.push(line);
+        line = word;
+      }
+    });
+    if (line) output.push(line);
+  });
+  ctx.restore();
+  return output;
+}
+
+function drawWrappedTextLines(lines, centerX, topY, lineHeight) {
+  lines.forEach((line, index) => {
+    ctx.fillText(line, centerX, topY + index * lineHeight);
+  });
+}
 const itemSpeedLevels = [
   { name: "느리게", min: 1, max: 1.4 },
   { name: "중간", min: 1.4, max: 1.9 },
@@ -2645,6 +2687,13 @@ function drawGauge() {
   const gaugeHeight = scene.gauge.height;
   const extraGaugePercent = Math.min(100, Math.max(0, scene.gauge.percent));
   if (isAssetReady(gameAssetImages.uiExtra.sliderTrack)) {
+    const trackBox = getDrawnAssetRect(
+      gameAssetImages.uiExtra.sliderTrack,
+      gaugeX - scene.gauge.panelPadding,
+      gaugeY - scene.gauge.panelPadding,
+      gaugeWidth + scene.gauge.panelPadding * 2,
+      gaugeHeight + scene.gauge.panelPadding * 2 + 22,
+    );
     drawAssetContained(
       gameAssetImages.uiExtra.sliderTrack,
       gaugeX - scene.gauge.panelPadding,
@@ -2652,18 +2701,24 @@ function drawGauge() {
       gaugeWidth + scene.gauge.panelPadding * 2,
       gaugeHeight + scene.gauge.panelPadding * 2 + 22,
     );
+    const barX = trackBox ? trackBox.x + trackBox.width * 0.08 : gaugeX;
+    const barY = trackBox
+      ? trackBox.y + trackBox.height * 0.40
+      : gaugeY;
+    const barWidth = trackBox ? trackBox.width * 0.84 : gaugeWidth;
+    const barHeight = trackBox ? trackBox.height * 0.20 : gaugeHeight;
     if (extraGaugePercent > 0 && isAssetReady(gameAssetImages.uiExtra.progressFill)) {
-      const fillWidth = (gaugeWidth - 4) * extraGaugePercent / 100;
+      const fillWidth = barWidth * extraGaugePercent / 100;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(gaugeX, gaugeY, fillWidth, gaugeHeight);
+      ctx.rect(barX, barY, fillWidth, barHeight);
       ctx.clip();
       ctx.drawImage(
         gameAssetImages.uiExtra.progressFill,
-        gaugeX,
-        gaugeY - 1,
-        gaugeWidth - 4,
-        gaugeHeight + 2,
+        barX,
+        barY,
+        barWidth,
+        barHeight,
       );
       ctx.restore();
     }
@@ -2824,36 +2879,48 @@ function getStageIntroButtonBounds() {
 function drawStageIntro() {
   const extraSneakerIntro = scene.pendingStage === 5;
   const extraMagnetIntro = scene.pendingStage === 6;
+  drawMenuBackdrop();
   if (isAssetReady(gameAssetImages.uiExtra.powerupPanel)) {
     ctx.fillStyle = "rgb(9 17 34 / 72%)";
     ctx.fillRect(0, 0, scene.width, scene.height);
     drawAssetContained(
       gameAssetImages.uiExtra.powerupPanel,
       202,
-      150,
+      130,
       395,
-      300,
+      340,
     );
     ctx.fillStyle = "#26364a";
     ctx.textAlign = "center";
     ctx.font = "bold 30px Arial, 'Malgun Gothic', sans-serif";
-    ctx.fillText("새로운 아이템 등장!", scene.width / 2, 220);
+    ctx.fillText("새로운 아이템 등장!", scene.width / 2, 184);
     const itemName = extraMagnetIntro
       ? "빛나는 자석"
       : extraSneakerIntro
         ? "날개 달린 운동화"
         : "무지개 방울";
     ctx.font = "bold 20px Arial, 'Malgun Gothic', sans-serif";
-    ctx.fillText(itemName, scene.width / 2, 260);
-    if (extraSneakerIntro) drawWingedSneaker(scene.width / 2, 330, 94);
-    else if (extraMagnetIntro) drawGlowingMagnet(scene.width / 2, 330, 94);
-    else drawRainbowBubble(scene.width / 2, 330, 48);
+    ctx.fillText(itemName, scene.width / 2, 218);
+    if (extraSneakerIntro) drawAssetCentered(gameAssetImages.items.wingedSneaker, scene.width / 2, 278, 82);
+    else if (extraMagnetIntro) drawAssetCentered(gameAssetImages.items.glowingMagnet, scene.width / 2, 278, 82);
+    else drawAssetCentered(gameAssetImages.items.rainbowBubble, scene.width / 2, 278, 82);
+    ctx.font = "15px Arial, 'Malgun Gothic', sans-serif";
+    ctx.fillStyle = "#26364a";
+    if (extraMagnetIntro) {
+      ctx.fillText("15초 동안 자석 효과가 지속됩니다.", scene.width / 2, 338);
+      ctx.fillText("범위 안의 목표 아이템만 끌어옵니다.", scene.width / 2, 360);
+    } else if (extraSneakerIntro) {
+      ctx.fillText("10초 동안 지휘자 이동 속도가 빨라집니다.", scene.width / 2, 338);
+      ctx.fillText("효과가 끝나면 원래 속도로 돌아옵니다.", scene.width / 2, 360);
+    } else {
+      ctx.fillText("10초 동안 방해 아이템에 의한 라이프 감소를 막습니다.", scene.width / 2, 338);
+      ctx.fillText("지휘자 주변의 무지개 오라로 효과를 확인하세요.", scene.width / 2, 360);
+    }
     const button = getStageIntroButtonBounds();
     drawMenuButton(button, "시작하기");
     ctx.textAlign = "start";
     return;
   }
-  drawMenuBackdrop();
   ctx.fillStyle = "rgb(9 17 34 / 72%)";
   ctx.fillRect(0, 0, scene.width, scene.height);
   drawAssetContained(gameAssetImages.ui.dialog, 145, 75, 510, 460);
@@ -2866,15 +2933,15 @@ function drawStageIntro() {
   ctx.textAlign = "center";
   ctx.font = "bold 30px Arial, 'Malgun Gothic', sans-serif";
   ctx.fillText("새로운 아이템 등장!", scene.width / 2, 125);
-  const itemName = isMagnetIntro
+  const itemName = extraMagnetIntro
     ? "빛나는 자석"
-    : isSneakerIntro
+    : extraSneakerIntro
       ? "날개 달린 운동화"
       : "무지개 방울";
   ctx.fillText(itemName, scene.width / 2, 174);
-  if (isSneakerIntro) {
+  if (extraSneakerIntro) {
     drawWingedSneaker(scene.width / 2, 260, 94);
-  } else if (isMagnetIntro) {
+  } else if (extraMagnetIntro) {
     drawGlowingMagnet(scene.width / 2, 260, 94);
   } else {
     drawRainbowBubble(scene.width / 2, 260, 48);
@@ -2882,11 +2949,11 @@ function drawStageIntro() {
 
   ctx.fillStyle = colors.text;
   ctx.font = "17px Arial, 'Malgun Gothic', sans-serif";
-  if (isMagnetIntro) {
+  if (extraMagnetIntro) {
     ctx.fillText("빛나는 자석을 먹으면 15초 동안 자석 효과가 지속됩니다.", scene.width / 2, 345);
     ctx.fillText("범위 안의 목표 아이템만 지휘자 쪽으로 끌려옵니다.", scene.width / 2, 378);
     ctx.fillText("방해 아이템은 자석의 영향을 받지 않습니다.", scene.width / 2, 411);
-  } else if (isSneakerIntro) {
+  } else if (extraSneakerIntro) {
     ctx.fillText("날개 달린 운동화를 먹으면 10초 동안 이동 속도가 빨라집니다.", scene.width / 2, 345);
     ctx.fillText("빠르게 이동해 목표 아이템을 모으고 방해 아이템을 피하세요.", scene.width / 2, 378);
     ctx.fillText("효과가 끝나면 지휘자의 이동 속도가 원래대로 돌아옵니다.", scene.width / 2, 411);
@@ -3207,16 +3274,7 @@ function drawGameOver() {
     ctx.font = "18px Arial, 'Malgun Gothic', sans-serif";
     ctx.fillText("방해 아이템에 세 번 닿았습니다.", scene.width / 2, scene.height / 2 + 20);
     const extraGameoverButton = getRestartButtonBounds();
-    drawAssetContained(
-      gameAssetImages.uiExtra.retry,
-      extraGameoverButton.x,
-      extraGameoverButton.y - 8,
-      extraGameoverButton.width,
-      extraGameoverButton.height + 16,
-    );
-    ctx.fillStyle = "#26364a";
-    ctx.font = "bold 18px Arial, 'Malgun Gothic', sans-serif";
-    ctx.fillText("다시하기", extraGameoverButton.x + extraGameoverButton.width / 2, extraGameoverButton.y + 33);
+    drawMenuButton(extraGameoverButton, "다시하기");
     ctx.textAlign = "start";
     return;
   }
@@ -3265,36 +3323,41 @@ function getCanvasPoint(event) {
 }
 
 function getHomeButtonBounds() {
-  return { x: 290, y: 390, width: 220, height: 58 };
+  return { x: 270, y: 392, width: 260, height: 72 };
 }
 
 function getLevelCardBounds(stage) {
   const index = stage - 1;
+  const cardWidth = 120;
+  const cardHeight = 165;
+  const gapX = 28;
+  const startX = (scene.width - (cardWidth * 5 + gapX * 4)) / 2;
+  const startY = 150;
   return {
-    x: 35 + (index % 5) * 148,
-    y: 158 + Math.floor(index / 5) * 112,
-    width: 138,
-    height: 96,
+    x: startX + (index % 5) * (cardWidth + gapX),
+    y: startY + Math.floor(index / 5) * 185,
+    width: cardWidth,
+    height: cardHeight,
   };
 }
 
 function getLevelHomeButtonBounds() {
-  return { x: 325, y: 408, width: 150, height: 48 };
+  return { x: 325, y: 520, width: 150, height: 48 };
 }
 
 function getPauseButtonBounds(action) {
   const bounds = {
-    resume: { x: 300, y: 132, width: 200, height: 48 },
-    home: { x: 300, y: 194, width: 200, height: 48 },
-    levels: { x: 300, y: 358, width: 200, height: 48 },
-    controls: { x: 300, y: 420, width: 200, height: 48 },
-    controlsBack: { x: 325, y: 454, width: 150, height: 46 },
+    resume: { x: 218, y: 246, width: 170, height: 52 },
+    home: { x: 412, y: 246, width: 170, height: 52 },
+    levels: { x: 218, y: 312, width: 170, height: 52 },
+    controls: { x: 412, y: 312, width: 170, height: 52 },
+    controlsBack: { x: 325, y: 468, width: 150, height: 48 },
   };
   return bounds[action];
 }
 
 function getVolumeSliderBounds() {
-  return { x: 300, y: 286, width: 200, height: 22 };
+  return { x: 270, y: 206, width: 260, height: 28 };
 }
 
 function updateVolumeFromPointer(x) {
@@ -3329,9 +3392,17 @@ function drawMenuButton(bounds, label, enabled = true) {
     ctx.fill();
   }
   ctx.fillStyle = enabled ? "#26364a" : "#e0e3e9";
-  ctx.font = "bold 17px Arial, 'Malgun Gothic', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(label, bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 + 6);
+  let buttonFontSize = 17;
+  ctx.font = `bold ${buttonFontSize}px Arial, 'Malgun Gothic', sans-serif`;
+  while (
+    buttonFontSize > 11 &&
+    ctx.measureText(label).width > bounds.width - 24
+  ) {
+    buttonFontSize -= 1;
+    ctx.font = `bold ${buttonFontSize}px Arial, 'Malgun Gothic', sans-serif`;
+  }
+  ctx.fillText(label, bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 + buttonFontSize * 0.35);
   ctx.textAlign = "start";
 }
 
@@ -3341,83 +3412,85 @@ function drawHomeScreen() {
   ctx.textAlign = "center";
   ctx.font = "bold 46px Arial, 'Malgun Gothic', sans-serif";
   ctx.fillText("선율 수집가", scene.width / 2, 220);
-  ctx.fillStyle = colors.text;
+  ctx.fillStyle = "#fff3cf";
   ctx.font = "18px Arial, 'Malgun Gothic', sans-serif";
   ctx.fillText("별빛과 선율을 모으러 떠나볼까요?", scene.width / 2, 272);
   drawMenuButton(getHomeButtonBounds(), "레벨 선택");
+  ctx.fillStyle = "#fff3cf";
+  ctx.textAlign = "center";
   ctx.font = "14px Arial, 'Malgun Gothic', sans-serif";
-  ctx.fillText("이동: ← →   |   일시정지: P / ESC", scene.width / 2, 485);
+  ctx.fillText("이동: ← →   |   일시정지: P / ESC", scene.width / 2, 502);
   ctx.textAlign = "start";
 }
 
 function drawStartScreen() {
   drawMenuBackdrop();
-  drawAssetContained(
+  const bannerRect = getDrawnAssetRect(
     gameAssetImages.uiExtra.introBanner,
     scene.width / 2 - 232,
-    252,
+    220,
     464,
     208,
   );
-  drawAssetContained(gameAssetImages.ui.treble, scene.width / 2 - 35, 150, 70, 126);
+  drawAssetContained(gameAssetImages.uiExtra.introBanner, scene.width / 2 - 232, 220, 464, 208);
+  if (bannerRect) {
+    drawAssetContained(gameAssetImages.ui.treble, bannerRect.x + bannerRect.width / 2 - 24, bannerRect.y - 102, 48, 86);
+  }
   ctx.textAlign = "center";
-  ctx.fillStyle = "#fff3cf";
-  const isCompact = canvas.clientWidth < 500;
-  ctx.font = `bold ${isCompact ? 50 : 40}px Arial, 'Malgun Gothic', sans-serif`;
-  ctx.fillText("선율 수집가", scene.width / 2, 285);
+  ctx.fillStyle = "#26364a";
+  ctx.font = "bold 40px Arial, 'Malgun Gothic', sans-serif";
+  ctx.fillText("선율 수집가", scene.width / 2, bannerRect ? bannerRect.y + bannerRect.height / 2 + 14 : 334);
   if (Math.floor(performance.now() / 550) % 2 === 0) {
-    ctx.fillStyle = colors.text;
-    ctx.font = `${isCompact ? 26 : 14}px Arial, 'Malgun Gothic', sans-serif`;
-    ctx.fillText("아무 키나 눌러 계속", scene.width / 2, 500);
+    ctx.fillStyle = "#26364a";
+    ctx.font = "bold 16px Arial, 'Malgun Gothic', sans-serif";
+    ctx.fillText("아무 키나 눌러 계속", scene.width / 2, 468);
   }
   ctx.textAlign = "start";
 }
 
 function drawStoryScreen() {
   drawMenuBackdrop();
-  drawAssetContained(
-    gameAssetImages.uiExtra.storyPanel,
-    scene.width / 2 - 217,
-    92,
-    434,
-    165,
-  );
-  const isCompact = canvas.clientWidth < 500;
+  const storyX = 145;
+  const storyY = 50;
+  const storyWidth = 510;
+  const storyHeight = 330;
+  drawAssetContained(gameAssetImages.uiExtra.storyPanel, storyX, storyY, storyWidth, storyHeight);
   ctx.textAlign = "center";
-  ctx.fillStyle = "#fff3cf";
-  ctx.font = `bold ${isCompact ? 44 : 32}px Arial, 'Malgun Gothic', sans-serif`;
-  ctx.fillText("사라진 음악을 찾아서", scene.width / 2, isCompact ? 112 : 118);
-
+  ctx.fillStyle = "#26364a";
+  ctx.font = "bold 30px Arial, 'Malgun Gothic', sans-serif";
+  ctx.fillText("사라진 음악을 찾아서", scene.width / 2, storyY + 68);
+  ctx.font = "18px Arial, 'Malgun Gothic', sans-serif";
+  const storyLines = [
+    "이 세상에서 음악이 사라졌습니다.",
+    "흩어진 음악들을 찾아 동료로 만들고",
+    "세상에 음악을 되찾아 주세요.",
+  ];
+  storyLines.forEach((line, index) => {
+    ctx.fillText(line, scene.width / 2, storyY + 112 + index * 34);
+  });
   ctx.fillStyle = colors.text;
-  ctx.font = `${isCompact ? 27 : 18}px Arial, 'Malgun Gothic', sans-serif`;
-  ctx.fillText("이 세상에서 음악이 사라졌습니다.", scene.width / 2, isCompact ? 178 : 180);
-  ctx.fillText("흩어진 음악들을 찾아 동료로 만들고,", scene.width / 2, isCompact ? 218 : 213);
-  ctx.fillText("세상에 음악을 되찾아 주세요.", scene.width / 2, isCompact ? 258 : 246);
-
-  ctx.font = `${isCompact ? 25 : 17}px Arial, 'Malgun Gothic', sans-serif`;
-  ctx.fillText("← / → 방향키로 지휘자를 움직이세요.", scene.width / 2, isCompact ? 326 : 330);
-  ctx.fillText("목표 파편은 모으고, 방해 파편은 피하세요.", scene.width / 2, isCompact ? 366 : 365);
-  ctx.fillText(
-    "P / ESC: 일시정지 · 게임 오버 시 R: 다시 시작",
-    scene.width / 2,
-    isCompact ? 406 : 400,
-  );
+  ctx.fillStyle = "#26364a";
+  ctx.font = "bold 16px Arial, 'Malgun Gothic', sans-serif";
+  ctx.fillText("조작 설명", scene.width / 2, 414);
+  ctx.font = "15px Arial, 'Malgun Gothic', sans-serif";
+  ctx.fillText("← / → 이동 · 목표 아이템을 모으고 방해 아이템은 피하세요.", scene.width / 2, 446);
+  ctx.fillText("P / ESC 일시정지 · M 음소거 · R 다시 시작", scene.width / 2, 476);
   if (Math.floor(performance.now() / 550) % 2 === 0) {
-    ctx.font = `${isCompact ? 26 : 14}px Arial, 'Malgun Gothic', sans-serif`;
-    ctx.fillText("아무 키나 눌러 모험 시작", scene.width / 2, 520);
+    ctx.font = "bold 16px Arial, 'Malgun Gothic', sans-serif";
+    ctx.fillText("아무 키나 눌러 모험 시작", scene.width / 2, 532);
   }
   ctx.textAlign = "start";
 }
 
 function drawLevelSelectScreen() {
   drawMenuBackdrop();
-  ctx.fillStyle = "#fff3cf";
+  ctx.fillStyle = "#26364a";
   ctx.textAlign = "center";
   ctx.font = "bold 30px Arial, 'Malgun Gothic', sans-serif";
-  ctx.fillText("스테이지 선택", scene.width / 2, 82);
-  ctx.fillStyle = colors.text;
+  ctx.fillText("스테이지 선택", scene.width / 2, 72);
+  ctx.fillStyle = "#26364a";
   ctx.font = "15px Arial, 'Malgun Gothic', sans-serif";
-  ctx.fillText("도전할 레벨을 골라 주세요", scene.width / 2, 112);
+  ctx.fillText("도전할 레벨을 골라 주세요", scene.width / 2, 102);
 
   for (let stage = 1; stage <= 10; stage += 1) {
     const bounds = getLevelCardBounds(stage);
@@ -3425,26 +3498,22 @@ function drawLevelSelectScreen() {
     const cardImage = unlocked
       ? gameAssetImages.uiExtra.stageCardOpen
       : gameAssetImages.uiExtra.stageCardLocked;
-    drawAssetContained(cardImage, bounds.x - 8, bounds.y - 8, bounds.width + 16, bounds.height + 16);
-    if (!unlocked && drawAssetCentered(
-      gameAssetImages.uiExtra.lock,
-      bounds.x + bounds.width / 2,
-      bounds.y + 88,
-      28,
-    )) {
-      // 잠금 아이콘만 이미지로 표시한다.
-    }
-    ctx.fillStyle = unlocked ? "#ffe39b" : "#c5cbd6";
+    drawAssetContained(cardImage, bounds.x, bounds.y, bounds.width, bounds.height);
+    ctx.fillStyle = "#26364a";
     ctx.textAlign = "center";
-    ctx.font = "bold 16px Arial, sans-serif";
-    ctx.fillText(`STAGE ${stage}`, bounds.x + bounds.width / 2, bounds.y + 27);
-    ctx.font = unlocked ? "14px Arial, 'Malgun Gothic', sans-serif" : "bold 13px Arial, sans-serif";
+    ctx.font = "bold 13px Arial, 'Malgun Gothic', sans-serif";
+    ctx.fillText(`STAGE ${stage}`, bounds.x + bounds.width / 2, bounds.y + 34);
     const title = unlocked ? stages[stage].title : "COMING SOON";
-    ctx.fillText(title, bounds.x + bounds.width / 2, bounds.y + 57);
+    ctx.font = unlocked ? "12px Arial, 'Malgun Gothic', sans-serif" : "bold 11px Arial, 'Malgun Gothic', sans-serif";
+    const titleLines = getWrappedTextLines(title, bounds.width - 18, ctx.font).slice(0, 2);
+    drawWrappedTextLines(titleLines, bounds.x + bounds.width / 2, bounds.y + 58, 14);
     if (unlocked) {
       ctx.font = "11px Arial, 'Malgun Gothic', sans-serif";
-      ctx.fillStyle = colors.text;
-      ctx.fillText(stages[stage].song, bounds.x + bounds.width / 2, bounds.y + 79, bounds.width - 10);
+      ctx.fillStyle = "#26364a";
+      const songLines = getWrappedTextLines(stages[stage].song, bounds.width - 18, ctx.font).slice(0, 2);
+      drawWrappedTextLines(songLines, bounds.x + bounds.width / 2, bounds.y + 112, 13);
+    } else {
+      drawAssetCentered(gameAssetImages.uiExtra.lock, bounds.x + bounds.width / 2, bounds.y + 125, 24);
     }
   }
   drawMenuButton(getLevelHomeButtonBounds(), "홈으로");
@@ -3454,58 +3523,46 @@ function drawLevelSelectScreen() {
 function drawPauseMenu() {
   ctx.fillStyle = "rgb(9 17 34 / 80%)";
   ctx.fillRect(0, 0, scene.width, scene.height);
-  drawAssetContained(
-    gameAssetImages.uiExtra.pausePanel,
-    264,
-    76,
-    272,
-    348,
-  );
+  drawAssetContained(gameAssetImages.uiExtra.pausePanel, 210, 57, 380, 486);
   drawAssetContained(
     scene.volume > 0
       ? gameAssetImages.uiExtra.volumeOn
       : gameAssetImages.uiExtra.volumeOff,
-    380,
-    92,
-    40,
-    36,
+    420,
+    76,
+    42,
+    38,
   );
-  ctx.fillStyle = colors.text;
+  ctx.fillStyle = "#26364a";
   ctx.textAlign = "center";
   ctx.font = "bold 30px Arial, 'Malgun Gothic', sans-serif";
-  ctx.fillText("일시정지", scene.width / 2, 111);
+  ctx.fillText("일시정지", scene.width / 2, 132);
   drawMenuButton(getPauseButtonBounds("resume"), "계속하기");
   drawMenuButton(getPauseButtonBounds("home"), "홈으로 돌아가기");
 
   ctx.font = "bold 15px Arial, 'Malgun Gothic', sans-serif";
-  ctx.fillStyle = colors.text;
+  ctx.fillStyle = "#26364a";
   ctx.fillText(
     `사운드 볼륨  ${scene.volume}%${scene.volume === 0 ? " (음소거)" : ""}`,
     scene.width / 2,
-    270,
+    190,
   );
   const slider = getVolumeSliderBounds();
-  drawAssetContained(
-    gameAssetImages.uiExtra.sliderTrack,
-    slider.x - 10,
-    slider.y,
-    slider.width + 20,
-    67,
-  );
+  drawAssetContained(gameAssetImages.uiExtra.sliderTrack, slider.x, slider.y, slider.width, 28);
   const fillRatio = scene.volume / 100;
   if (fillRatio > 0) {
     const fillImage = gameAssetImages.uiExtra.sliderFill;
     if (isAssetReady(fillImage)) {
       const fillWidth = (slider.width - 6) * fillRatio;
-      const fillHeight = 54;
+      const fillHeight = 28;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(slider.x, slider.y + 6, fillWidth, fillHeight);
+      ctx.rect(slider.x, slider.y, fillWidth, fillHeight);
       ctx.clip();
       ctx.drawImage(
         fillImage,
         slider.x,
-        slider.y + 6,
+        slider.y,
         slider.width - 6,
         fillHeight,
       );
@@ -3513,22 +3570,15 @@ function drawPauseMenu() {
     }
   }
   const knobX = slider.x + slider.width * fillRatio;
-  drawAssetContained(
-    gameAssetImages.uiExtra.sliderKnob,
-    knobX - 10,
-    slider.y - 2,
-    20,
-    20,
-  );
+  drawAssetContained(gameAssetImages.uiExtra.sliderKnob, knobX - 12, slider.y - 6, 24, 24);
   ctx.font = "12px Arial, 'Malgun Gothic', sans-serif";
-  ctx.fillStyle = "#d8deea";
-  ctx.fillText("M 키로 음소거/해제", scene.width / 2, 320);
-  ctx.fillText("스테이지별 클래식 BGM이 재생됩니다.", scene.width / 2, 340);
+  ctx.fillStyle = "#26364a";
+  ctx.fillText("M 키로 음소거/해제", scene.width / 2, 236);
   drawMenuButton(getPauseButtonBounds("levels"), "레벨 선택으로");
   drawMenuButton(getPauseButtonBounds("controls"), "조작법 보기");
   ctx.font = "13px Arial, 'Malgun Gothic', sans-serif";
-  ctx.fillStyle = "#d8deea";
-  ctx.fillText("P 또는 ESC를 눌러 계속하기", scene.width / 2, 500);
+  ctx.fillStyle = "#26364a";
+  ctx.fillText("P 또는 ESC를 눌러 계속하기", scene.width / 2, 390);
   ctx.textAlign = "start";
 }
 
@@ -3537,27 +3587,27 @@ function drawControlsScreen() {
   ctx.fillRect(0, 0, scene.width, scene.height);
   drawAssetContained(
     gameAssetImages.uiExtra.controlsPanel,
-    262,
-    105,
-    276,
-    256,
+    154,
+    72,
+    492,
+    456,
   );
-  ctx.fillStyle = colors.text;
+  ctx.fillStyle = "#26364a";
   ctx.textAlign = "center";
   ctx.font = "bold 30px Arial, 'Malgun Gothic', sans-serif";
-  ctx.fillText("조작 방법", scene.width / 2, 153);
+  ctx.fillText("조작 방법", scene.width / 2, 145);
   ctx.font = "18px Arial, 'Malgun Gothic', sans-serif";
-  ctx.fillText("←  왼쪽으로 이동", scene.width / 2, 210);
-  ctx.fillText("→  오른쪽으로 이동", scene.width / 2, 245);
+  ctx.fillText("←  왼쪽으로 이동", scene.width / 2, 205);
+  ctx.fillText("→  오른쪽으로 이동", scene.width / 2, 238);
   ctx.font = "15px Arial, 'Malgun Gothic', sans-serif";
-  ctx.fillText("P / ESC 일시정지 · M 음소거 · R 게임 오버 시 재시작", scene.width / 2, 286);
+  ctx.fillText("P / ESC 일시정지 · M 음소거 · R 재시작", scene.width / 2, 278);
   ctx.font = "18px Arial, 'Malgun Gothic', sans-serif";
   ctx.fillText("목표 아이템을 모아 선율 게이지를 채우세요.", scene.width / 2, 330);
-  ctx.fillText("방해 아이템에 세 번 닿으면 게임 오버!", scene.width / 2, 365);
+  ctx.fillText("방해 아이템에 세 번 닿으면 게임 오버!", scene.width / 2, 360);
   ctx.font = "14px Arial, 'Malgun Gothic', sans-serif";
-  ctx.fillText("스테이지 4부터 무지개 방울을 먹으면 10초간 무적!", scene.width / 2, 398);
-  ctx.fillText("스테이지 5부터 날개 운동화를 먹으면 10초간 빨라집니다.", scene.width / 2, 423);
-  ctx.fillText("스테이지별 클래식 BGM이 재생됩니다.", scene.width / 2, 444);
+  ctx.fillText("스테이지 4: 무지개 방울 — 10초간 무적", scene.width / 2, 400);
+  ctx.fillText("스테이지 5: 날개 운동화 — 10초간 빠른 이동", scene.width / 2, 428);
+  ctx.fillText("스테이지 6: 자석 — 목표 아이템 끌어오기", scene.width / 2, 456);
   drawMenuButton(getPauseButtonBounds("controlsBack"), "설정으로");
   ctx.textAlign = "start";
 }
@@ -3577,19 +3627,25 @@ function drawMusicaMeeting() {
     );
     ctx.fillStyle = "#26364a";
     ctx.textAlign = "left";
-    ctx.font = "bold 23px Arial, 'Malgun Gothic', sans-serif";
+    ctx.font = "bold 21px Arial, 'Malgun Gothic', sans-serif";
     ctx.fillText(extraMeetingStageInfo.title, 82, 226);
     ctx.font = "18px Arial, 'Malgun Gothic', sans-serif";
     extraMeetingStageInfo.dialogue.forEach((line, index) => {
-      ctx.fillText(line, 82, 272 + index * 36);
+      const lines = getWrappedTextLines(line, 210, ctx.font);
+      lines.forEach((wrappedLine, wrappedIndex) => {
+        ctx.fillText(wrappedLine, 82, 270 + index * 54 + wrappedIndex * 24);
+      });
     });
     ctx.textAlign = "center";
     ctx.font = "bold 30px Arial, sans-serif";
+    ctx.fillStyle = "#26364a";
     ctx.fillText("MUSICA CATCH!", scene.width / 2, 103);
     ctx.font = "15px Arial, 'Malgun Gothic', sans-serif";
+    ctx.fillStyle = "#26364a";
     ctx.fillText(extraMeetingStageInfo.song, scene.width / 2, 135);
     drawMusicaCharacter(scene.stage);
     ctx.font = "bold 18px Arial, 'Malgun Gothic', sans-serif";
+    ctx.fillStyle = "#26364a";
     ctx.fillText(extraMeetingStageInfo.title, 634, 465);
     const button = getMeetingButtonBounds();
     drawMenuButton(
@@ -3599,6 +3655,7 @@ function drawMusicaMeeting() {
     ctx.textAlign = "start";
     return;
   }
+  const stageInfo = extraMeetingStageInfo;
   ctx.fillStyle = "rgb(9 17 34 / 78%)";
   ctx.fillRect(0, 0, scene.width, scene.height);
 
@@ -3681,12 +3738,12 @@ function drawMusicaCharacter(stage) {
   if (!image || !image.complete || image.naturalWidth === 0) return;
 
   ctx.save();
-  const box = { x: 510, y: 150, width: 250, height: 300 };
+  const box = { x: 500, y: 150, width: 280, height: 300 };
   ctx.beginPath();
   ctx.roundRect(box.x, box.y, box.width, box.height, 16);
   ctx.clip();
 
-  const scale = Math.max(
+  const scale = Math.min(
     box.width / image.naturalWidth,
     box.height / image.naturalHeight,
   );
