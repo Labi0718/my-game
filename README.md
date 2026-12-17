@@ -45,6 +45,7 @@ Canvas 2D로 배경과 아이템을 직접 그렸고, 스테이지 클리어 화
 | `assets/musica-march.png` | 스테이지 4 위풍당당 행진곡 클리어 화면 | 프로젝트 제공 이미지 |
 | `assets/musica-fate.png` | 스테이지 5 운명 클리어 화면 | 프로젝트 제공 이미지 |
 | `assets/musica-fantasy.png` | 스테이지 6 환상 즉흥곡 클리어 화면 | 프로젝트 제공 이미지 |
+| `assets/conductor_sprites/frames/*.png` | 지휘자 이동·정지·지휘 스프라이트 | 프로젝트 제공 이미지 |
 | 화면 스케치 (`sketch.jpg`) | 게임 기획서의 시안 (게임 화면에는 미사용) | 저장소에 포함된 프로젝트 자료 |
 | 글꼴 (Arial, Malgun Gothic, sans-serif) | 게임 화면 텍스트 | 사용자 기기의 기본 글꼴, 외부 글꼴 파일 미사용 |
 | 사운드 | 미사용 | 사운드 파일 및 재생 기능 없음 |

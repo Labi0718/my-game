@@ -1,0 +1,1 @@
+Transparent PNG frames, 320x360. conduct_01-04 left gestures, 05-08 right gestures; walk_01 idle, 02-04 right walking. Mirror walking frames for left. Original sheet included. Frames are approximate crops; verify in game.

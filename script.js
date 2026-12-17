@@ -259,6 +259,25 @@ meetingImages[4].src = "assets/musica-march.png";
 meetingImages[5].src = "assets/musica-fate.png";
 meetingImages[6].src = "assets/musica-fantasy.png";
 
+const conductorSprites = {
+  walk: [],
+  conductLeft: [],
+  conductRight: [],
+};
+for (let frame = 1; frame <= 4; frame += 1) {
+  const walk = new Image();
+  walk.src = `assets/conductor_sprites/frames/walk_0${frame}.png`;
+  conductorSprites.walk.push(walk);
+
+  const conductRight = new Image();
+  conductRight.src = `assets/conductor_sprites/frames/conduct_0${frame}.png`;
+  conductorSprites.conductRight.push(conductRight);
+
+  const conductLeft = new Image();
+  conductLeft.src = `assets/conductor_sprites/frames/conduct_0${frame + 4}.png`;
+  conductorSprites.conductLeft.push(conductLeft);
+}
+
 // ===== 이벤트 =====
 window.addEventListener("keydown", (event) => {
   if (scene.screen === "start") {
@@ -1830,7 +1849,7 @@ function drawPowerUpAura(x, y, radius, color) {
 }
 
 // 지휘봉과 연미복을 갖춘 사람 모습의 지휘자를 그린다.
-function drawConductor() {
+function drawLegacyConductor() {
   // 설정 목록에서 지휘자 위치와 확대·축소 배율을 꺼낸다.
   const { x, y, scale } = scene.conductor;
   const isWalking =
@@ -2093,6 +2112,92 @@ function drawConductor() {
   ctx.fill();
 
   // 지휘자를 그릴 때 적용한 이동과 크기 배율을 원래대로 돌린다.
+  ctx.restore();
+}
+
+function drawConductor() {
+  const { x, y } = scene.conductor;
+  const isWalking =
+    scene.keys.left !== scene.keys.right &&
+    !scene.gameOver &&
+    !scene.meeting &&
+    scene.screen === "playing";
+  const direction = scene.keys.left ? -1 : 1;
+  const frameIndex = Math.floor(performance.now() / 125) % 4;
+
+  if (performance.now() < scene.invincibleUntil) {
+    const pulse = 1 + Math.sin(performance.now() / 260) * 0.04;
+    ctx.save();
+    ctx.translate(x, y + 42);
+    const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 112 * pulse);
+    glow.addColorStop(0, "rgb(255 255 220 / 76%)");
+    glow.addColorStop(0.45, "rgb(255 220 65 / 48%)");
+    glow.addColorStop(1, "rgb(255 190 0 / 0%)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, 112 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (performance.now() < scene.magnetUntil) {
+    ctx.save();
+    ctx.translate(x, y + 42);
+    ctx.strokeStyle = "#72eaff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 88, 118, performance.now() / 900, 0, Math.PI * 1.25);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (performance.now() < scene.speedBoostUntil) {
+    ctx.save();
+    ctx.strokeStyle = "#60ff19";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    for (let streak = 0; streak < 4; streak += 1) {
+      const streakY = y + 105 + streak * 8;
+      ctx.beginPath();
+      ctx.moveTo(x - 30, streakY);
+      ctx.lineTo(x - (58 + streak * 10), streakY - 3);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  let image;
+  if (scene.meeting) {
+    const conductFrames =
+      direction < 0
+        ? conductorSprites.conductLeft
+        : conductorSprites.conductRight;
+    image = conductFrames[frameIndex];
+  } else if (isWalking) {
+    const walkIndex = 1 + (Math.floor(performance.now() / 125) % 3);
+    image = conductorSprites.walk[walkIndex];
+  } else {
+    image = conductorSprites.walk[0];
+  }
+
+  if (!image || !image.complete || image.naturalWidth === 0) return;
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  const isLeftWalking = isWalking && scene.keys.left;
+  if (isLeftWalking) ctx.scale(-1, 1);
+
+  const targetHeight = 155;
+  const targetWidth = targetHeight * (image.naturalWidth / image.naturalHeight);
+  const frameBottom = y + 120 * scene.conductor.scale;
+  ctx.drawImage(
+    image,
+    -targetWidth / 2,
+    frameBottom - y - targetHeight,
+    targetWidth,
+    targetHeight,
+  );
   ctx.restore();
 }
 
