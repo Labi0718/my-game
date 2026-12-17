@@ -243,6 +243,22 @@ const stages = {
   },
 };
 
+const meetingImages = {
+  1: new Image(),
+  2: new Image(),
+  3: new Image(),
+  4: new Image(),
+  5: new Image(),
+  6: new Image(),
+};
+
+meetingImages[1].src = "assets/musica-summer.png";
+meetingImages[2].src = "assets/musica-swan.png";
+meetingImages[3].src = "assets/musica-star.png";
+meetingImages[4].src = "assets/musica-march.png";
+meetingImages[5].src = "assets/musica-fate.png";
+meetingImages[6].src = "assets/musica-fantasy.png";
+
 // ===== 이벤트 =====
 window.addEventListener("keydown", (event) => {
   if (scene.screen === "start") {
@@ -3005,209 +3021,29 @@ function drawMusicaMeeting() {
   ctx.textAlign = "start";
 }
 
-// 여름은 햇살빛 의상으로, 백조는 깃털 장식으로 무지카를 표현한다.
 function drawMusicaCharacter(stage) {
-  const isSwan = stage === 2;
-  const isStar = stage === 3;
-  const isCrown = stage === 4;
-  const isFate = stage === 5;
-  const isFlower = stage === 6;
+  const image = meetingImages[stage];
+  if (!image || !image.complete || image.naturalWidth === 0) return;
+
   ctx.save();
-  ctx.translate(634, 349);
-  ctx.scale(0.9, 0.9);
-
-  if (isSwan) {
-    ctx.fillStyle = "#f3f6ff";
-    ctx.beginPath();
-    ctx.ellipse(-46, 3, 42, 18, -0.5, 0, Math.PI * 2);
-    ctx.ellipse(46, 3, 42, 18, 0.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#c8d8f3";
-    ctx.lineWidth = 3;
-    for (let feather = 0; feather < 4; feather += 1) {
-      ctx.beginPath();
-      ctx.moveTo(-74 + feather * 8, 2 + feather * 2);
-      ctx.quadraticCurveTo(-55, 17 + feather * 2, -34, 20);
-      ctx.moveTo(74 - feather * 8, 2 + feather * 2);
-      ctx.quadraticCurveTo(55, 17 + feather * 2, 34, 20);
-      ctx.stroke();
-    }
-  } else if (isCrown) {
-    ctx.fillStyle = "#6e243a";
-    ctx.beginPath();
-    ctx.moveTo(-44, 0);
-    ctx.lineTo(-76, 126);
-    ctx.quadraticCurveTo(0, 153, 76, 126);
-    ctx.lineTo(44, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "#f4d889";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(-51, 35);
-    ctx.quadraticCurveTo(0, 50, 51, 35);
-    ctx.stroke();
-  } else if (isFate) {
-    ctx.fillStyle = "#fff8f5";
-    ctx.beginPath();
-    ctx.moveTo(-44, 0);
-    ctx.quadraticCurveTo(-59, 64, -76, 128);
-    ctx.quadraticCurveTo(0, 151, 76, 128);
-    ctx.quadraticCurveTo(59, 64, 44, 0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = "#bd344b";
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.moveTo(-45, 12);
-    ctx.quadraticCurveTo(-22, 43, 0, 44);
-    ctx.quadraticCurveTo(27, 44, 45, 12);
-    ctx.stroke();
-    ctx.strokeStyle = "#e7b6b5";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-63, 117);
-    ctx.quadraticCurveTo(0, 137, 63, 117);
-    ctx.stroke();
-  } else if (isFlower) {
-    ctx.fillStyle = "#70a75b";
-    ctx.beginPath();
-    ctx.ellipse(-48, 16, 24, 53, -0.48, 0, Math.PI * 2);
-    ctx.ellipse(48, 16, 24, 53, 0.48, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#d9e8a5";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-60, 42);
-    ctx.lineTo(-39, -5);
-    ctx.moveTo(60, 42);
-    ctx.lineTo(39, -5);
-    ctx.stroke();
-  } else if (!isStar) {
-    ctx.fillStyle = "#f2a64a";
-    ctx.beginPath();
-    ctx.ellipse(-42, 13, 30, 55, -0.25, 0, Math.PI * 2);
-    ctx.ellipse(42, 13, 30, 55, 0.25, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    ctx.fillStyle = "#f6cf62";
-    for (let sparkle = 0; sparkle < 5; sparkle += 1) {
-      const angle = (sparkle * Math.PI * 2) / 5;
-      ctx.beginPath();
-      ctx.arc(Math.cos(angle) * 55, Math.sin(angle) * 23 + 5, 6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  ctx.fillStyle = isSwan
-    ? "#e8eefc"
-    : isStar
-      ? "#f5c95d"
-      : isCrown
-        ? "#9b3047"
-        : isFate
-          ? "#fff4ef"
-          : isFlower
-            ? "#fff0e8"
-            : "#e98d62";
+  const box = { x: 510, y: 150, width: 250, height: 300 };
   ctx.beginPath();
-  ctx.moveTo(-42, 5);
-  ctx.quadraticCurveTo(-58, 60, -74, 124);
-  ctx.quadraticCurveTo(0, 145, 74, 124);
-  ctx.quadraticCurveTo(58, 60, 42, 5);
-  ctx.closePath();
-  ctx.fill();
+  ctx.roundRect(box.x, box.y, box.width, box.height, 16);
+  ctx.clip();
 
-  ctx.fillStyle = "#f0c7a8";
-  ctx.beginPath();
-  ctx.arc(0, -48, 34, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = isSwan
-    ? "#18243d"
-    : isStar
-      ? "#754b7e"
-      : isCrown
-        ? "#382336"
-        : isFate
-          ? "#762a40"
-          : isFlower
-            ? "#477246"
-            : "#7c3c28";
-  ctx.beginPath();
-  ctx.arc(0, -60, 35, Math.PI, Math.PI * 2);
-  ctx.lineTo(32, -40);
-  ctx.quadraticCurveTo(20, -50, 0, -44);
-  ctx.quadraticCurveTo(-20, -50, -32, -40);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.fillStyle = "#29334b";
-  ctx.beginPath();
-  ctx.arc(-11, -47, 2.5, 0, Math.PI * 2);
-  ctx.arc(11, -47, 2.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "#a85c5b";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, -39, 7, 0.2, Math.PI - 0.2);
-  ctx.stroke();
-
-  if (isFate) {
-    ctx.fillStyle = "#bd344b";
-    ctx.beginPath();
-    ctx.arc(0, -89, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#f4a0aa";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, -89);
-    ctx.bezierCurveTo(22, -112, 31, -84, 15, -72);
-    ctx.bezierCurveTo(5, -64, -4, -78, 4, -84);
-    ctx.stroke();
-  } else if (isCrown) {
-    drawCrownIcon(0, -89, 39);
-  } else if (isSwan) {
-    ctx.fillStyle = "#f5f0d7";
-    ctx.beginPath();
-    ctx.ellipse(0, -87, 30, 7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#e9c866";
-    ctx.beginPath();
-    ctx.moveTo(-13, -88);
-    ctx.lineTo(-8, -103);
-    ctx.lineTo(0, -91);
-    ctx.lineTo(8, -103);
-    ctx.lineTo(13, -88);
-    ctx.closePath();
-    ctx.fill();
-  } else if (isFlower) {
-    for (let bloom = 0; bloom < 5; bloom += 1) {
-      const x = -30 + bloom * 15;
-      drawFlowerIcon(x, -88 + Math.abs(2 - bloom) * 2, 13);
-    }
-  } else if (isStar) {
-    ctx.fillStyle = "#fff3b0";
-    ctx.beginPath();
-    ctx.arc(0, -89, 8, 0, Math.PI * 2);
-    ctx.fill();
-    for (let point = 0; point < 5; point += 1) {
-      const angle = -Math.PI / 2 + (point * Math.PI * 2) / 5;
-      ctx.beginPath();
-      ctx.arc(Math.cos(angle) * 12, -89 + Math.sin(angle) * 12, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else {
-    ctx.fillStyle = "#ffd447";
-    ctx.beginPath();
-    ctx.arc(0, -88, 11, 0, Math.PI * 2);
-    ctx.fill();
-    for (let petal = 0; petal < 8; petal += 1) {
-      const angle = (petal * Math.PI) / 4;
-      ctx.beginPath();
-      ctx.arc(Math.cos(angle) * 13, -88 + Math.sin(angle) * 13, 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
+  const scale = Math.max(
+    box.width / image.naturalWidth,
+    box.height / image.naturalHeight,
+  );
+  const drawnWidth = image.naturalWidth * scale;
+  const drawnHeight = image.naturalHeight * scale;
+  ctx.drawImage(
+    image,
+    box.x + (box.width - drawnWidth) / 2,
+    box.y + (box.height - drawnHeight) / 2,
+    drawnWidth,
+    drawnHeight,
+  );
   ctx.restore();
 }
 
