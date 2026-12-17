@@ -102,6 +102,97 @@ const itemTypes = [
   "walnut",
   "crown",
 ];
+
+const gameAssetImages = {
+  backgrounds: {},
+  items: {},
+  ui: {},
+};
+
+const backgroundAssetPaths = {
+  1: "assets/backgrounds/stage01_summer.png",
+  2: "assets/backgrounds/stage02_swan_lake.png",
+  3: "assets/backgrounds/stage03_little_star.png",
+  4: "assets/backgrounds/stage04_pomp.png",
+  5: "assets/backgrounds/stage05_fate.png",
+  6: "assets/backgrounds/stage06_fantaisie.png",
+};
+
+const itemAssetPaths = {
+  sunflower: "assets/items/sunflower.png",
+  swan: "assets/items/swan.png",
+  star: "assets/items/star.png",
+  crown: "assets/items/crown.png",
+  redYarn: "assets/items/redYarn.png",
+  flower: "assets/items/flower.png",
+  snowflake: "assets/items/snowflake.png",
+  snowman: "assets/items/snowman.png",
+  glove: "assets/items/mitten.png",
+  mitten: "assets/items/mitten.png",
+  moon: "assets/items/moon.png",
+  leaf: "assets/items/leaf.png",
+  bat: "assets/items/bat.png",
+  walnut: "assets/items/walnut.png",
+  rainbowBubble: "assets/items/rainbow.png",
+  wingedSneaker: "assets/items/sneaker.png",
+  glowingMagnet: "assets/items/magnet.png",
+};
+
+const uiAssetPaths = {
+  cream: "assets/ui/button_cream.png",
+  pink: "assets/ui/button_pink.png",
+  lavender: "assets/ui/button_lavender.png",
+  card: "assets/ui/card_frame.png",
+  dialog: "assets/ui/dialog_panel.png",
+  progress: "assets/ui/progress_track.png",
+  heartFull: "assets/ui/heart_full.png",
+  heartEmpty: "assets/ui/heart_empty.png",
+  treble: "assets/ui/treble_clef.png",
+  pause: "assets/ui/pause.png",
+  music: "assets/ui/music.png",
+  home: "assets/ui/home.png",
+};
+
+function createPreloadImage(path) {
+  const image = new Image();
+  image.src = path;
+  return image;
+}
+
+Object.entries(backgroundAssetPaths).forEach(([stage, path]) => {
+  gameAssetImages.backgrounds[stage] = createPreloadImage(path);
+});
+Object.entries(itemAssetPaths).forEach(([id, path]) => {
+  gameAssetImages.items[id] = createPreloadImage(path);
+});
+Object.entries(uiAssetPaths).forEach(([id, path]) => {
+  gameAssetImages.ui[id] = createPreloadImage(path);
+});
+
+function isAssetReady(image) {
+  return image && image.complete && image.naturalWidth > 0;
+}
+
+function drawAssetContained(image, x, y, width, height) {
+  if (!isAssetReady(image)) return false;
+  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+  const drawnWidth = image.naturalWidth * scale;
+  const drawnHeight = image.naturalHeight * scale;
+  ctx.drawImage(
+    image,
+    x + (width - drawnWidth) / 2,
+    y + (height - drawnHeight) / 2,
+    drawnWidth,
+    drawnHeight,
+  );
+  return true;
+}
+
+function drawAssetCentered(image, x, y, size) {
+  if (!isAssetReady(image)) return false;
+  ctx.drawImage(image, x - size / 2, y - size / 2, size, size);
+  return true;
+}
 const itemSpeedLevels = [
   { name: "느리게", min: 1, max: 1.4 },
   { name: "중간", min: 1.4, max: 1.9 },
@@ -1339,6 +1430,7 @@ function drawLandscape() {
 // 이 스테이지에서 수집할 유일한 종류의 아이콘인 해바라기를 그린다.
 // ===== 함수: 아이템과 캐릭터 그리기 =====
 function drawSunflowerIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.sunflower, x, y, size * 2)) return;
   // 해바라기 중심을 기준으로 회전해서 꽃잎을 배치할 준비를 한다.
   ctx.save();
   // 그림의 기준점을 해바라기 중심 좌표로 옮긴다.
@@ -1386,6 +1478,7 @@ function drawSunflowerIcon(x, y, size) {
 }
 
 function drawFlowerIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.flower, x, y, size * 2)) return;
   const petalColors = ["#ff82a8", "#ffb0ca", "#d9a1ff", "#ff9d86"];
   ctx.save();
   ctx.translate(x, y);
@@ -1405,6 +1498,7 @@ function drawFlowerIcon(x, y, size) {
 
 // 여름 아이템이 아닌 눈송이 아이콘을 그린다.
 function drawSnowflakeIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.snowflake, x, y, size * 2)) return;
   // 눈송이를 중심에서 그리도록 좌표와 설정을 저장한다.
   ctx.save();
   // 눈송이 중심을 현재 좌표 원점으로 옮긴다.
@@ -1439,6 +1533,7 @@ function drawSnowflakeIcon(x, y, size) {
 
 // 눈사람 아이콘을 그린다.
 function drawSnowmanIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.snowman, x, y, size * 2)) return;
   // 눈사람 몸통과 머리를 눈 색으로 그린다.
   ctx.fillStyle = "#f4fbff";
   ctx.beginPath();
@@ -1459,6 +1554,7 @@ function drawSnowmanIcon(x, y, size) {
 
 // 장갑 아이콘을 그린다.
 function drawGloveIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.glove, x, y, size * 2)) return;
   // 장갑을 비스듬히 그릴 수 있도록 현재 설정을 저장한다.
   ctx.save();
   // 장갑 도형의 기준점을 아이템 좌표로 옮긴다.
@@ -1480,6 +1576,7 @@ function drawGloveIcon(x, y, size) {
 
 // 백조 아이콘을 작게 그린다.
 function drawSwanIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.swan, x, y, size * 2)) return;
   // 백조를 지정된 중심에 그리고 크기를 공통 기준에 맞춘다.
   ctx.save();
   ctx.translate(x, y);
@@ -1508,6 +1605,7 @@ function drawSwanIcon(x, y, size) {
 
 // 초승달 아이콘을 그린다.
 function drawMoonIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.moon, x, y, size * 2)) return;
   // 먼저 둥근 노란 달을 그린다.
   ctx.fillStyle = "#f7d875";
   ctx.beginPath();
@@ -1522,6 +1620,7 @@ function drawMoonIcon(x, y, size) {
 
 // 빨간 실타래와 풀린 실 아이콘을 그린다.
 function drawRedYarnIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.redYarn, x, y, size * 2)) return;
   // 빨간 실타래를 선으로 그리도록 선 색과 굵기를 지정한다.
   ctx.strokeStyle = "#d94b54";
   ctx.lineWidth = Math.max(1.5, size * 0.12);
@@ -1538,6 +1637,7 @@ function drawRedYarnIcon(x, y, size) {
 
 // 낙엽 아이콘을 그린다.
 function drawLeafIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.leaf, x, y, size * 2)) return;
   // 낙엽을 기울여 그릴 준비를 한다.
   ctx.save();
   ctx.translate(x, y);
@@ -1562,6 +1662,7 @@ function drawLeafIcon(x, y, size) {
 
 // 별 아이콘을 그린다.
 function drawStarIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.star, x, y, size * 2)) return;
   // 별을 노란색으로 칠하도록 지정한다.
   ctx.fillStyle = "#fff0a8";
   // 별 외곽선을 그릴 경로를 시작한다.
@@ -1588,6 +1689,7 @@ function drawStarIcon(x, y, size) {
 }
 
 function drawCrownIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.crown, x, y, size * 2)) return;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size / 32, size / 32);
@@ -1620,6 +1722,7 @@ function drawCrownIcon(x, y, size) {
 
 // 박쥐 아이콘을 그린다.
 function drawBatIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.bat, x, y, size * 2)) return;
   // 박쥐 몸통과 양쪽 날개를 진한 보라색 경로로 그린다.
   ctx.fillStyle = "#46506d";
   ctx.beginPath();
@@ -1638,6 +1741,7 @@ function drawBatIcon(x, y, size) {
 
 // 호두 아이콘을 그린다.
 function drawWalnutIcon(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.walnut, x, y, size * 2)) return;
   // 호두의 둥근 껍데기를 갈색 타원으로 그린다.
   ctx.fillStyle = "#91603b";
   ctx.beginPath();
@@ -1708,6 +1812,7 @@ function drawItem(item) {
 
 // 빛나는 무지개 방울을 그린다.
 function drawRainbowBubble(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.rainbowBubble, x, y, size * 2.4)) return;
   const pulse = 1 + Math.sin(performance.now() / 120) * 0.08;
   drawPowerUpAura(x, y, size * 0.9, "rgb(255 205 45 / 68%)");
   ctx.save();
@@ -1743,6 +1848,7 @@ function drawRainbowBubble(x, y, size) {
 }
 
 function drawWingedSneaker(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.wingedSneaker, x, y, size * 2.4)) return;
   const pulse = 1 + Math.sin(performance.now() / 150) * 0.06;
   drawPowerUpAura(x, y, size * 0.85, "rgb(105 255 185 / 36%)");
   ctx.save();
@@ -1792,6 +1898,7 @@ function drawWingedSneaker(x, y, size) {
 }
 
 function drawGlowingMagnet(x, y, size) {
+  if (drawAssetCentered(gameAssetImages.items.glowingMagnet, x, y, size * 2.4)) return;
   const pulse = 1 + Math.sin(performance.now() / 130) * 0.07;
   drawPowerUpAura(x, y, size * 0.85, "rgb(100 220 255 / 38%)");
   ctx.save();
@@ -2248,8 +2355,8 @@ function drawHud() {
   ctx.roundRect(lives.x, lives.y, lives.width, lives.height, 8);
   ctx.fill();
   // 남은 라이프 개수만큼 하트를 일정한 간격으로 그린다.
-  for (let heart = 0; heart < lives.count; heart += 1) {
-    drawHeart(lives.x + 34 + heart * 43, lives.y + 21, 15);
+  for (let heart = 0; heart < 3; heart += 1) {
+    drawHeart(lives.x + 34 + heart * 43, lives.y + 21, 15, heart < lives.count);
   }
 
   const invincibilityRemaining = (scene.invincibleUntil - performance.now()) / 1000;
@@ -2298,6 +2405,12 @@ function drawHud() {
 
 // 지정한 중심 좌표에 라이프를 나타내는 하트 하나를 그린다.
 function drawHeart(x, y, size) {
+  if (arguments.length >= 4) {
+    const image = arguments[3] ? gameAssetImages.ui.heartFull : gameAssetImages.ui.heartEmpty;
+    if (drawAssetCentered(image, x, y, size * 2.4)) return;
+  } else if (drawAssetCentered(gameAssetImages.ui.heartFull, x, y, size * 2.4)) {
+    return;
+  }
   ctx.fillStyle = "#ff7185";
   ctx.beginPath();
   ctx.moveTo(x, y + size * 0.42);
@@ -2314,6 +2427,14 @@ function drawGauge() {
   const { x, y, width, height, percent } = scene.gauge;
   // 게이지 값이 0%보다 작거나 100%보다 커지지 않게 제한한다.
   const clampedPercent = Math.min(100, Math.max(0, percent));
+
+  drawAssetContained(
+    gameAssetImages.ui.progress,
+    x - scene.gauge.panelPadding,
+    y - scene.gauge.panelPadding,
+    width + scene.gauge.panelPadding * 2,
+    height + scene.gauge.panelPadding * 2 + 22,
+  );
 
   // 게이지 주변 배경 칸을 둥근 사각형으로 그린다.
   ctx.fillStyle = colors.panel;
@@ -2378,16 +2499,17 @@ function drawLegend() {
 
 // 배경, 아이템, 지휘자와 지휘자 아래의 게이지를 차례로 그린다.
 function drawFirstScreen() {
-  if (scene.stage === 1) {
-    // 가장 뒤쪽인 하늘과 햇살, 구름을 먼저 그린다.
-    drawSky();
-    // 하늘 앞에 언덕과 잔디밭을 그린다.
-    drawLandscape();
-  } else if (scene.stage === 2) drawNightLake();
-  else if (scene.stage === 3) drawShootingStarField();
-  else if (scene.stage === 4) drawRoyalHall();
-  else if (scene.stage === 5) drawOrchestraHall();
-  else drawFlowerField();
+  const background = gameAssetImages.backgrounds[scene.stage];
+  if (!drawAssetContained(background, 0, 0, scene.width, scene.height)) {
+    if (scene.stage === 1) {
+      drawSky();
+      drawLandscape();
+    } else if (scene.stage === 2) drawNightLake();
+    else if (scene.stage === 3) drawShootingStarField();
+    else if (scene.stage === 4) drawRoyalHall();
+    else if (scene.stage === 5) drawOrchestraHall();
+    else drawFlowerField();
+  }
   // 설정에 등록된 해바라기와 방해 아이템을 모두 그린다.
   scene.items.forEach(drawItem);
   scene.rainbowBubbles.forEach(drawItem);
@@ -2427,6 +2549,7 @@ function drawStageIntro() {
   drawMenuBackdrop();
   ctx.fillStyle = "rgb(9 17 34 / 72%)";
   ctx.fillRect(0, 0, scene.width, scene.height);
+  drawAssetContained(gameAssetImages.ui.dialog, 145, 75, 510, 460);
   ctx.fillStyle = "rgb(255 255 255 / 13%)";
   ctx.beginPath();
   ctx.roundRect(145, 75, 510, 460, 20);
@@ -2867,10 +2990,15 @@ function drawMenuBackdrop() {
 }
 
 function drawMenuButton(bounds, label, enabled = true) {
-  ctx.fillStyle = enabled ? "#ffd447" : "rgb(116 127 146 / 72%)";
-  ctx.beginPath();
-  ctx.roundRect(bounds.x, bounds.y, bounds.width, bounds.height, 10);
-  ctx.fill();
+  const buttonImage = enabled
+    ? gameAssetImages.ui.cream
+    : gameAssetImages.ui.lavender;
+  if (!drawAssetContained(buttonImage, bounds.x, bounds.y, bounds.width, bounds.height)) {
+    ctx.fillStyle = enabled ? "#ffd447" : "rgb(116 127 146 / 72%)";
+    ctx.beginPath();
+    ctx.roundRect(bounds.x, bounds.y, bounds.width, bounds.height, 10);
+    ctx.fill();
+  }
   ctx.fillStyle = enabled ? "#26364a" : "#e0e3e9";
   ctx.font = "bold 17px Arial, 'Malgun Gothic', sans-serif";
   ctx.textAlign = "center";
@@ -2895,6 +3023,7 @@ function drawHomeScreen() {
 
 function drawStartScreen() {
   drawMenuBackdrop();
+  drawAssetContained(gameAssetImages.ui.treble, scene.width / 2 - 35, 150, 70, 126);
   ctx.textAlign = "center";
   ctx.fillStyle = "#fff3cf";
   const isCompact = canvas.clientWidth < 500;
@@ -2950,6 +3079,9 @@ function drawLevelSelectScreen() {
   for (let stage = 1; stage <= 10; stage += 1) {
     const bounds = getLevelCardBounds(stage);
     const unlocked = stage <= 6;
+    if (unlocked) {
+      drawAssetContained(gameAssetImages.ui.card, bounds.x - 4, bounds.y - 4, bounds.width + 8, bounds.height + 8);
+    }
     ctx.fillStyle = unlocked ? "rgb(25 91 130 / 90%)" : "rgb(37 45 64 / 90%)";
     ctx.beginPath();
     ctx.roundRect(bounds.x, bounds.y, bounds.width, bounds.height, 10);
@@ -2977,6 +3109,8 @@ function drawLevelSelectScreen() {
 function drawPauseMenu() {
   ctx.fillStyle = "rgb(9 17 34 / 80%)";
   ctx.fillRect(0, 0, scene.width, scene.height);
+  drawAssetContained(gameAssetImages.ui.dialog, 205, 72, 390, 456);
+  drawAssetContained(gameAssetImages.ui.pause, scene.width / 2 - 24, 82, 48, 40);
   ctx.fillStyle = "rgb(255 255 255 / 12%)";
   ctx.beginPath();
   ctx.roundRect(205, 72, 390, 456, 18);
@@ -3022,6 +3156,7 @@ function drawPauseMenu() {
 function drawControlsScreen() {
   ctx.fillStyle = "rgb(9 17 34 / 84%)";
   ctx.fillRect(0, 0, scene.width, scene.height);
+  drawAssetContained(gameAssetImages.ui.dialog, 150, 100, 500, 390);
   ctx.fillStyle = "rgb(255 255 255 / 13%)";
   ctx.beginPath();
   ctx.roundRect(150, 100, 500, 390, 18);
@@ -3255,5 +3390,32 @@ function gameLoop() {
 }
 
 // ===== 시동 =====
-// 게임 루프를 처음 실행한다.
-gameLoop();
+// 게임 루프를 시작하기 전에 새 그래픽과 기존 캐릭터 이미지를 미리 불러온다.
+async function preloadGameAssets() {
+  const images = [
+    ...Object.values(gameAssetImages.backgrounds),
+    ...Object.values(gameAssetImages.items),
+    ...Object.values(gameAssetImages.ui),
+    ...Object.values(meetingImages),
+    ...conductorSprites.walk,
+    ...conductorSprites.conductLeft,
+    ...conductorSprites.conductRight,
+  ];
+
+  await Promise.all(
+    images.map(
+      (image) =>
+        new Promise((resolve) => {
+          if (isAssetReady(image)) {
+            resolve();
+            return;
+          }
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener("error", resolve, { once: true });
+        }),
+    ),
+  );
+  gameLoop();
+}
+
+preloadGameAssets();
